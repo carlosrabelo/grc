@@ -25,16 +25,19 @@ Gera feeds Atom XML ou XML de importação do Gmail a partir de configurações 
 ```bash
 git clone https://github.com/carlosrabelo/grc.git
 cd grc
-make build
+make build-linux
 ```
 
-Instalar em `~/.local/bin` (padrão), ou definir `PREFIX` para um prefixo customizado. Instalação system-wide via `.deb`:
+Instale em `~/.local/bin` (padrão), defina `PREFIX` para um prefixo customizado, ou instale em `/usr/local/bin` com `make install-system` (`sudo` apenas se necessário). Para CLIs compiladas, `make deb` gera um `.deb` em `dist/` para instalação manual via `dpkg`:
 
 ```bash
 make install
 make uninstall
-make package
-sudo dpkg -i dist/*.deb
+make install-system     # Instala o binário em /usr/local/bin (sudo apenas se necessário)
+make uninstall-system   # Remove de /usr/local/bin (sudo apenas se necessário)
+make deb                # Gera .deb em dist/ (binário em /usr/bin)
+sudo dpkg -i dist/*.deb # Instala o .deb manualmente
+sudo dpkg -r grc        # Remove o .deb manualmente
 ```
 
 ### Usando Go Install
@@ -163,24 +166,27 @@ Veja `docs/example-gmail.yaml` com 16 filtros de exemplo.
 ## Estrutura do Projeto
 
 ```
-grc/cmd/grc/         # Go entry point
-grc/internal/        # Private packages
-grc/pkg/types/       # Shared public types
-bin/                 # Compiled binaries (git-ignored)
-.make/               # Build and install scripts
-docs/                # Examples and guides
+grc/
+├── cmd/grc/         # Ponto de entrada Go
+├── internal/        # Pacotes privados
+└── pkg/types/       # Tipos públicos compartilhados
+target/              # Saída de build (ignorada pelo git: target/debug/, target/release/)
+.make/               # Scripts de build e instalação
+docs/                # Exemplos e guias
 ```
 
 ## Desenvolvimento
 
 ```bash
-make build           # Compila o binário para bin/grc
-make test            # Executa todos os testes
-make quality         # Formata, executa vet e testes
-make install         # Instala o binário em ~/.local/bin
-make uninstall       # Remove de ~/.local/bin
-make package         # Gera .deb em dist/ (binário em /usr/bin)
-make deb             # Alias de package
+make build             # Build de debug em target/debug/grc
+make build-linux       # Build de release em target/release/grc
+make test              # Executa todos os testes
+make quality           # Formata, executa vet, lint e testes
+make install           # Instala o binário em ~/.local/bin (requer make build-linux antes)
+make uninstall         # Remove de ~/.local/bin
+make install-system    # Instala o binário em /usr/local/bin (requer make build-linux antes)
+make uninstall-system  # Remove de /usr/local/bin
+make deb               # Gera .deb em dist/ (requer make build-linux antes)
 ```
 
 ## Contribuição

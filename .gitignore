@@ -18,12 +18,10 @@ credentials.json
 # ============================================================================
 
 # Directories
-bin/*
-!bin/.gitkeep
+target/
 dist/
 
 # Files
-# Root-level binary from a misplaced `go build`; un-ignore the source directory.
 /grc
 !/grc/
 coverage.out

@@ -2,12 +2,9 @@ MAKEFLAGS += --no-print-directory
 
 .DEFAULT_GOAL := help
 
-.PHONY: build build-static clean deb fmt help install lint package quality test uninstall vet
+.PHONY: build build-linux clean deb fmt help install install-system lint quality test uninstall uninstall-system
 
 BINARY_NAME := grc
-VERSION    := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
-BUILD_TIME := $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
-LDFLAGS    := -s -w -X github.com/carlosrabelo/grc/grc/internal/app.Version=$(VERSION) -X github.com/carlosrabelo/grc/grc/internal/app.BuildTime=$(BUILD_TIME)
 
 export BINARY_NAME
 
@@ -18,22 +15,20 @@ help: ## Show available targets
 		| sort \
 		| awk 'BEGIN {FS = ":.*## "} {printf "  %-15s %s\n", $$1, $$2}'
 
-build: ## Build the binary
+build: ## Debug build into target/debug/
 	@./.make/build.sh
 
-build-static: ## Build fully static binary (CGO_ENABLED=0, netgo)
-	@./.make/build-static.sh
+build-linux: ## Release build for Linux into target/release/
+	@./.make/build-linux.sh
 
 test: ## Run tests
 	@./.make/test.sh
 
-fmt: ## Format code
-	@go fmt ./...
-
-vet: ## Run go vet
+lint: ## Run linter
 	@go vet ./...
 
-lint: vet ## Run linter (go vet)
+fmt: ## Format code
+	@go fmt ./...
 
 quality: ## Run all quality checks
 	@./.make/quality.sh
@@ -41,13 +36,17 @@ quality: ## Run all quality checks
 clean: ## Remove build artifacts
 	@./.make/clean.sh
 
-install: ## Install to ~/.local/bin (requires prior make build)
+install: ## Install to ~/.local/bin (requires prior make build-linux)
 	@./.make/install.sh
 
 uninstall: ## Remove from ~/.local/bin (sudo only if needed)
 	@./.make/uninstall.sh
 
-package: ## Build a .deb into dist/ (requires prior make build)
-	@./.make/package.sh
+deb: ## Build a .deb into dist/ (requires prior make build-linux)
+	@./.make/deb.sh
 
-deb: package ## Alias for package
+install-system: ## Install to /usr/local/bin (requires prior make build-linux)
+	@./.make/install-system.sh
+
+uninstall-system: ## Remove from /usr/local/bin
+	@./.make/uninstall-system.sh

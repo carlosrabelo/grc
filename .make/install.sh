@@ -3,7 +3,8 @@ set -euo pipefail
 
 BINARY_NAME="${BINARY_NAME:-grc}"
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-SRC="$ROOT_DIR/bin/$BINARY_NAME"
+TARGET_DIR="${TARGET_DIR:-$ROOT_DIR/target}"
+SRC="$TARGET_DIR/release/$BINARY_NAME"
 
 # Prefer the invoking user's home when running under sudo.
 user_home() {
@@ -14,7 +15,7 @@ user_home() {
   echo "${HOME}"
 }
 
-# PREFIX=… → custom prefix; else ~/.local/bin (system-wide via .deb — see skeleton-deb)
+# PREFIX=… → custom prefix; else ~/.local/bin (system-wide: make install-system → /usr/local/bin)
 if [ -n "${PREFIX:-}" ]; then
   INSTALL_DIR="${PREFIX%/}/bin"
 else
@@ -23,7 +24,7 @@ fi
 
 if [ ! -x "$SRC" ]; then
   echo "error: missing binary: $SRC" >&2
-  echo "hint:  run make build first" >&2
+  echo "hint:  run make build-linux first" >&2
   exit 1
 fi
 

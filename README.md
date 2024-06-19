@@ -25,16 +25,19 @@ Generates Atom XML feeds or Gmail import XML from YAML filter configs, and conve
 ```bash
 git clone https://github.com/carlosrabelo/grc.git
 cd grc
-make build
+make build-linux
 ```
 
-Install to `~/.local/bin` (default), or set `PREFIX` for a custom prefix. System-wide install is via a `.deb`:
+Install to `~/.local/bin` (default), set `PREFIX` for a custom prefix, or install to `/usr/local/bin` with `make install-system` (`sudo` only if needed). For compiled CLIs, `make deb` builds a `.deb` under `dist/` for manual installation via `dpkg`:
 
 ```bash
 make install
 make uninstall
-make package
-sudo dpkg -i dist/*.deb
+make install-system     # Install binary to /usr/local/bin (sudo only if needed)
+make uninstall-system   # Remove from /usr/local/bin (sudo only if needed)
+make deb                # Build .deb into dist/ (binary at /usr/bin)
+sudo dpkg -i dist/*.deb # Install .deb manually
+sudo dpkg -r grc        # Remove .deb manually
 ```
 
 ### Using Go Install
@@ -163,10 +166,11 @@ See `docs/example-gmail.yaml` for 16 sample filters.
 ## Project Layout
 
 ```
-grc/cmd/grc/         # Go entry point
-grc/internal/        # Private packages
-grc/pkg/types/       # Shared public types
-bin/                 # Compiled binaries (git-ignored)
+grc/
+├── cmd/grc/         # Go entry point
+├── internal/        # Private packages
+└── pkg/types/       # Shared public types
+target/              # Build output (git-ignored: target/debug/, target/release/)
 .make/               # Build and install scripts
 docs/                # Examples and guides
 ```
@@ -174,13 +178,15 @@ docs/                # Examples and guides
 ## Development
 
 ```bash
-make build           # Compile binary to bin/grc
-make test            # Run all tests
-make quality         # Format, vet, and test
-make install         # Install binary to ~/.local/bin
-make uninstall       # Remove from ~/.local/bin
-make package         # Build .deb into dist/ (binary at /usr/bin)
-make deb             # Alias for package
+make build             # Debug build into target/debug/grc
+make build-linux       # Release build into target/release/grc
+make test              # Run all tests
+make quality           # Format, vet, lint, and test
+make install           # Install binary to ~/.local/bin (requires prior make build-linux)
+make uninstall         # Remove from ~/.local/bin
+make install-system    # Install binary to /usr/local/bin (requires prior make build-linux)
+make uninstall-system  # Remove from /usr/local/bin
+make deb               # Build .deb into dist/ (requires prior make build-linux)
 ```
 
 ## Contributing

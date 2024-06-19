@@ -4,13 +4,18 @@ set -euo pipefail
 BINARY_NAME="${BINARY_NAME:-grc}"
 PACKAGE_NAME="${PACKAGE_NAME:-$BINARY_NAME}"
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-SRC="$ROOT_DIR/bin/$BINARY_NAME"
+TARGET_DIR="${TARGET_DIR:-$ROOT_DIR/target}"
+SRC="$TARGET_DIR/release/$BINARY_NAME"
 DIST_DIR="$ROOT_DIR/dist"
 STAGE="$DIST_DIR/deb-root"
 
 VERSION="${VERSION:-$(git -C "$ROOT_DIR" describe --tags --always --dirty 2>/dev/null || echo 0.0.0)}"
-# Debian versions cannot have a leading "v".
+# Debian versions cannot have a leading "v" and must start with a digit.
 VERSION="${VERSION#v}"
+case "$VERSION" in
+  [0-9]*) ;;
+  *) VERSION="0.0.0+$VERSION" ;;
+esac
 ARCH="$(dpkg --print-architecture 2>/dev/null || echo amd64)"
 MAINTAINER="${MAINTAINER:-$(git -C "$ROOT_DIR" config user.email 2>/dev/null || echo unknown@localhost)}"
 MAINTAINER_NAME="${MAINTAINER_NAME:-$(git -C "$ROOT_DIR" config user.name 2>/dev/null || echo Unknown)}"
@@ -18,7 +23,7 @@ DESCRIPTION="${DESCRIPTION:-Gmail Rule Converter — YAML to Atom/Gmail XML CLI}
 
 if [ ! -x "$SRC" ]; then
   echo "error: missing binary: $SRC" >&2
-  echo "hint:  run make build first" >&2
+  echo "hint:  run make build-linux first" >&2
   exit 1
 fi
 
@@ -47,4 +52,4 @@ dpkg-deb --root-owner-group --build "$STAGE" "$OUT"
 rm -rf "$STAGE"
 
 echo "Package ready: $OUT"
-echo "Install with: sudo dpkg -i $OUT"
+echo "Install manually with: sudo dpkg -i $OUT"

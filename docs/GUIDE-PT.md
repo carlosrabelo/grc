@@ -13,9 +13,10 @@ GRC converte definições de filtros em YAML para:
 ```bash
 git clone https://github.com/carlosrabelo/grc
 cd grc
-make build
-make install          # ~/.local/bin
-make package          # .deb com binário em /usr/bin
+make build-linux
+make install             # ~/.local/bin
+make install-system      # /usr/local/bin (sudo only if needed)
+make deb                 # .deb com binário em /usr/bin
 sudo dpkg -i dist/*.deb
 ```
 
@@ -359,8 +360,9 @@ GRC pode gerar links `mail.google.com` a partir de critérios:
 ## Desenvolvimento
 
 ```bash
-make build        # Compila para bin/grc
+make build        # Build de debug em target/debug/grc
+make build-linux  # Build de release em target/release/grc
 make test         # Executa todos os testes (12 pacotes)
 make quality      # Formata, verifica, testa
-make clean        # Remove bin/ e .make/stamps
+make clean        # Remove target/ e dist/
 ```

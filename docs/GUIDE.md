@@ -13,9 +13,10 @@ GRC converts YAML filter definitions into:
 ```bash
 git clone https://github.com/carlosrabelo/grc
 cd grc
-make build
-make install          # ~/.local/bin
-make package          # .deb with binary at /usr/bin
+make build-linux
+make install             # ~/.local/bin
+make install-system      # /usr/local/bin (sudo only if needed)
+make deb                 # .deb with binary at /usr/bin
 sudo dpkg -i dist/*.deb
 ```
 
@@ -359,8 +360,9 @@ GRC can build `mail.google.com` search URLs from criteria:
 ## Development
 
 ```bash
-make build        # Compile to bin/grc
+make build        # Debug build into target/debug/grc
+make build-linux  # Release build into target/release/grc
 make test         # Run all tests (12 packages)
 make quality      # Format, vet, test
-make clean        # Remove bin/ and .make/ stamps
+make clean        # Remove target/ and dist/
 ```
